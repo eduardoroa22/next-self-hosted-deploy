@@ -31,14 +31,34 @@ Y genera automáticamente:
 ✅ deploy/my-app.nginx.conf    ← copiar al servidor
 ✅ deploy/setup-runner.sh      ← correr en el servidor una sola vez
 ✅ deploy/README.md            ← instrucciones paso a paso
+✅ next-deploy.config.json     ← tu configuración, para regenerar sin re-preguntar
 ```
+
+Además:
+
+- **Detecta tu repo automáticamente** desde `git remote origin` (SSH o HTTPS).
+- **Usa la última versión del runner de GitHub Actions** consultando la API de
+  GitHub en el momento (con fallback offline a una versión estable conocida).
+- **Config persistente**: `add-backend` y `status` reutilizan
+  `next-deploy.config.json` en vez de volver a preguntar todo.
 
 Otros comandos:
 
 ```bash
-npx next-self-hosted-deploy add-backend   # agrega/actualiza el backend de un proyecto ya inicializado
-npx next-self-hosted-deploy status        # verifica qué archivos de deploy existen
+npx next-self-hosted-deploy add-backend   # agrega/actualiza el backend reutilizando tu config
+npx next-self-hosted-deploy status        # resumen de tu config + qué archivos existen
 ```
+
+### Modo no-interactivo (CI / scripts)
+
+```bash
+npx next-self-hosted-deploy init --yes \
+  --name my-app --domain myapp.com --port 3000 --branch main --ssl
+```
+
+Con `--yes` no pregunta nada: usa la config existente, los flags que pases y
+defaults sensatos (prioridad: config < flags). `--no-ssl` genera la config de
+Nginx sin SSL.
 
 ## Cómo funciona
 

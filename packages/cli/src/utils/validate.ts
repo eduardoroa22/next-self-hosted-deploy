@@ -19,5 +19,9 @@ export function isValidBranch(value: string): boolean {
 }
 
 export function serviceNameFromProject(projectName: string): string {
-  return projectName.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return projectName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }

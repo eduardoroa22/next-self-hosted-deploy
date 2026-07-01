@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { initCommand } from "./commands/init.js";
+import { initCommand, type InitOptions } from "./commands/init.js";
 import { addBackendCommand } from "./commands/add-backend.js";
 import { statusCommand } from "./commands/status.js";
 import { logger } from "./utils/logger.js";
@@ -18,8 +18,21 @@ program
 program
   .command("init")
   .description("Genera los archivos de deploy para el proyecto actual")
-  .action(async () => {
-    await initCommand();
+  .option("-y, --yes", "modo no-interactivo: usa config existente/flags/defaults")
+  .option("--name <name>", "nombre del proyecto")
+  .option("--domain <domain>", "dominio (ej: myapp.com)")
+  .option("--port <port>", "puerto local de Next.js")
+  .option("--branch <branch>", "rama de deploy")
+  .option("--ssl", "generar config de Nginx con SSL")
+  .option("--no-ssl", "generar config de Nginx sin SSL")
+  .action(async (options: InitOptions, cmd: Command) => {
+    // Con --no-ssl definido, commander pone ssl=true por defecto; solo
+    // respetamos el flag si el usuario lo pasó explícitamente.
+    const sslExplicit = cmd.getOptionValueSource("ssl") === "cli";
+    await initCommand({
+      ...options,
+      ssl: sslExplicit ? options.ssl : undefined,
+    });
   });
 
 program
