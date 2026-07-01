@@ -1,0 +1,49 @@
+# Generado por next-self-hosted-deploy
+# Copiar a .github/workflows/deploy.yml
+# Para proyectos Next.js + un backend en cualquier lenguaje (el usuario define su propio
+# comando de build/restart para el backend; el CLI solo deja el placeholder listo).
+name: Deploy __PROJECT_NAME__
+
+on:
+  push:
+    branches: [__BRANCH__]
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Build backend (agnóstico)
+        run: __BACKEND_BUILD_COMMAND__
+
+      - name: Restart __SERVICE_NAME__
+        run: sudo systemctl restart __SERVICE_NAME__
+
+      - name: Restart backend service
+        run: sudo systemctl restart __BACKEND_SERVICE_NAME__
+##IF:CLOUDFLARE
+      - name: Purge Cloudflare cache
+        run: |
+          curl -s -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CF_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CF_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'
+##ENDIF:CLOUDFLARE
+##IF:INDEXNOW
+      - name: Ping IndexNow (Bing)
+        run: |
+          curl -s "https://www.bing.com/indexnow?url=https://__DOMAIN__&key=${{ secrets.INDEXNOW_KEY }}"
+##ENDIF:INDEXNOW

@@ -1,0 +1,19 @@
+# Generado por next-self-hosted-deploy
+# Copiar a /etc/systemd/system/__SERVICE_NAME__.service en el servidor
+
+[Unit]
+Description=__PROJECT_NAME__ (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=__SERVER_USER__
+WorkingDirectory=__APP_DIR__
+Environment=NODE_ENV=production
+Environment=PORT=__PORT__
+ExecStart=/usr/bin/env npm run start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
